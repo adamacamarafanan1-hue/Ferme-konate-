@@ -5,9 +5,17 @@ def appliquer(rep):
         '  if(k==="poules")return [nb(effectifTotal(P.fin))+" poules","dans les "+R.comps.length+" bâtiments"];\n  if(k==="ponte"){var BP=valeurPonte();return [BP[0],BP[1]]}')
     rep('  if(k==="poules")return [nb(effectifTotal(P.fin)),"poules"];',
         '  if(k==="poules")return [nb(effectifTotal(P.fin)),"poules"];\n  if(k==="ponte"){var BP2=valeurPonte();return [BP2[0],BP2[2]]}')
-    rep('  if(k==="clients")return contenuClients();\n','  if(k==="clients")return contenuClients();\n  if(k==="ponte")return contenuPonte();\n')
+    rep('  if(k==="clients")return contenuClients();\n','  if(k==="clients")return contenuClients();\n  if(k==="ponte")return contenuPonte();\n  if(k==="stock")return contenuStock();\n')
     rep('  else if(a==="jourAlv"){','  else if(a==="jourPonte"){var np=decal(V.jourPonte||auj(),n0(v));if(np<=auj()){V.jourPonte=np;if(!majContenuOuvert())rendreApp()}}\n  else if(a==="jourAlv"){')
+    rep('  ["alv","Alvéoles","oeuf","prod","Par ramassage et par bâtiment"],','  ["alv","Alvéoles","oeuf","prod","Par ramassage et par bâtiment"],\n  ["stock","Stock","oeuf","prod","Alvéoles au magasin, jour par jour"],')
+    rep('  if(k==="ponte"){var BP=valeurPonte();return [BP[0],BP[1]]}','  if(k==="ponte"){var BP=valeurPonte();return [BP[0],BP[1]]}\n  if(k==="stock"){var VS=valeurStock();return [VS[0],"au magasin · "+VS[1]]}')
+    rep('  if(k==="ponte"){var BP2=valeurPonte();return [BP2[0],BP2[2]]}','  if(k==="ponte"){var BP2=valeurPonte();return [BP2[0],BP2[2]]}\n  if(k==="stock"){var VS2=valeurStock();return [VS2[2],"alv. en stock"]}')
 CSS = """
+.st-gros{text-align:center;padding:14px 12px;border-radius:16px;background:var(--surface);border:1px solid var(--trait);margin:4px 0 10px}
+.st-gros small{display:block;color:var(--gris);font-size:14px}.st-gros b{display:block;font-size:46px;line-height:1.1;margin:4px 0}.st-gros span{font-size:14px;color:var(--gris)}
+.st-inv{display:grid;gap:4px;border-radius:12px;padding:10px 12px;margin:10px 0;border-left:6px solid var(--vert);background:var(--vert-doux)}
+.st-inv small{font-size:13px}.st-att{border-left-color:var(--c-prod);background:var(--laterite-doux)}.st-alr{border-left-color:var(--alerte);background:var(--alerte-doux)}
+
 .pb-grille{display:grid;grid-template-columns:1fr;gap:10px;margin:10px 0}
 @media(min-width:560px){.pb-grille{grid-template-columns:1fr 1fr}}
 .pb-carte{border:1px solid var(--trait);border-left:6px solid var(--trait);border-radius:14px;padding:12px 14px;background:var(--surface)}

@@ -133,7 +133,7 @@ function ecrireConfig(){
   var R=D.reglages;
   OUT.push({k:"cfg",patch:{ferme:R.ferme,lieu:R.lieu,prix_alveole:entier(R.prix),oeufs_par_alveole:Math.max(1,entier(R.oeufsAlv)),objectif_alveoles:entier(R.objectif),seuil_ponte:Math.min(100,entier(R.seuilPonte)),seuil_morts:entier(R.seuilMorts),seuil_aliment:entier(R.seuilAliment),marge_retard_min:entier(R.margeRam),heures_ramassage:R.heuresRam.map(function(h){return h.length===5?h+":00":h}),debut_cycles:R.debutCycles||null,jours_cycle:Math.max(1,entier(R.joursCycle)),
     poules_reference:entier(R.poulesRef),sacs_min:Math.min(n0(R.sacsMin),n0(R.sacsMax)),sacs_max:Math.max(n0(R.sacsMin),n0(R.sacsMax)),prix_sac:entier(R.prixSac),kg_sac:Math.max(1,entier(R.kgSac)),ponte_min:Math.min(100,entier(R.ponteMin)),ponte_moyen:Math.min(entier(R.ponteMin),entier(R.ponteMoyen)),
-    ouv_date:R.ouvDate||null,ouv_alveoles:R.ouvDate?entier(R.ouvAlv):null,ouv_sacs:R.ouvDate?Math.max(0,n0(R.ouvSacs)):null,ouv_caisse:R.ouvDate?entier(R.ouvCaisse):null}});
+    ouv_date:R.ouvDate||null,ouv_alveoles:(R.ouvDate||n0(R.ouvAlv)>0)?Math.max(0,entier(R.ouvAlv)):null,ouv_sacs:R.ouvDate?Math.max(0,n0(R.ouvSacs)):null,ouv_caisse:R.ouvDate?entier(R.ouvCaisse):null}});
   R.comps.forEach(function(c){var b=(STATE.bats||[]).find(function(x){return x.id===c.id});if(b&&b.nom!==c.nom)OUT.push({k:"bat",id:c.id,nom:c.nom})});
   sauverOut();construireD();vider();
 }

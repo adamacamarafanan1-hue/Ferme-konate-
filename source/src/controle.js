@@ -101,6 +101,7 @@ function fInventaire(){
   var F=V.F,t=INV[F.kind],h='<div class="resume">'+IC[t[2]]+' <b>'+t[0]+'</b></div>';
   h+=F.kind==="caisse"?champMontant("n","Argent compté dans la caisse du commercial (GNF)"):compteur("n",F.kind==="alveoles"?"Alvéoles comptées au magasin":"Sacs comptés au magasin",1,[-10,10],F.kind==="aliment");
   h+='<div class="champ"><label for="invNote">Remarque (facultatif)</label><input id="invNote" data-k="note" maxlength="200" value="'+esc(F.note||"")+'"></div>';
+  if(F.kind==="alveoles"&&typeof departAFaire==="function"&&departAFaire()&&estDG())h+='<p class="aide"><b>Premier comptage :</b> il sert aussi de point de départ. Comptez toutes les alvéoles pleines présentes au magasin.</p>';
   h+='<p class="aide">Comptez ce qui est vraiment là, sans regarder les chiffres de l\'application.'+(F.kind==="caisse"?" Le commercial ne voit pas ce comptage.":" Le DG compare ensuite avec ses chiffres.")+'</p>';
   return h;
 }
@@ -113,6 +114,7 @@ function validerControle(F){
   if(F.type==="inventaire"){
     if(F.kind==="caisse"&&!estDG())return toast("Seul le DG compte la caisse");
     if(String(F.n)===""||n0(F.n)<0)return toast("Indiquez ce que vous avez compté");
+    if(typeof departAlveoles==="function"&&departAlveoles(F))return;
     var th=theoriqueInv(F.kind),c=n0(F.n);
     if(!ecrire(auj(),"inv",uid(),{date:auj(),type:F.kind,compte:c,theorique:th,note:F.note||""}))return;
     var e=c-th,t=INV[F.kind];
