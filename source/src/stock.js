@@ -9,7 +9,7 @@ function contenuStock(){
   var R=D.reglages,a=auj(),deb=premierJourFerme(),st=stockAlv(a),prix=n0(R.prix);
   if(!deb)return '<p class="aide">Aucun ramassage ni aucune vente pour l\'instant.</p>';
   var totR=0,totV=0,totC=0;D.prod.forEach(function(p){totR+=n0(p.oeufs)-n0(p.casses);totC+=n0(p.casses)});totR=Math.floor(totR/R.oeufsAlv);totV=somme(D.ventes,function(v){return v.alv});
-  var h='<div class="st-gros"><small>Alvéoles qui doivent être au magasin maintenant</small><b>'+nb(st)+'</b><span>'+nb(st*R.oeufsAlv)+' œufs · valeur '+gnf(st*prix)+'</span></div>';
+  var h=carteNiveauStock()+'<div class="st-gros"><small>Alvéoles qui doivent être au magasin maintenant</small><b>'+nb(st)+'</b><span>'+nb(st*R.oeufsAlv)+' œufs · valeur '+gnf(st*prix)+'</span></div>';
   h+=kpis([[nb(totR),"ramassées depuis le "+dateCourte(deb)],[nb(totV),"vendues"],[nb(totC),"œufs cassés",false]]);
   /* Comptage réel */
   var L=dernierInv("alveoles");
@@ -22,9 +22,6 @@ function contenuStock(){
   /* Signaux */
   var S=[],pm=prodMoyAlv(a,7),neg=Math.floor(stockOeufs(a)/R.oeufsAlv);
   if(neg<0)S.push([2,'<b>'+nb(-neg)+' alvéoles ont été vendues de plus que ce qui a été ramassé.</b> Soit il y avait un stock avant le début (faites le comptage), soit des ramassages n\'ont pas été saisis.']);
-  var jrs=isFinite(pm)&&pm>0?st/pm:NaN;
-  if(isFinite(jrs)&&jrs>=4)S.push([2,'<b>Le stock représente '+Math.round(jrs)+' jours de production.</b> Les œufs vieillissent : soit les ventes sont trop lentes, soit des ventes ne sont pas enregistrées. Faites compter le magasin.']);
-  else if(isFinite(jrs)&&jrs>=2)S.push([1,'<b>Le stock représente '+Math.round(jrs)+' jours de production.</b> À surveiller : vendre les plus anciens en premier.']);
   var bas=D.ventes.filter(function(v){return v.date>=decal(a,-30)&&n0(v.prix)>0&&n0(v.prix)<prix});
   if(bas.length){var manque=somme(bas,function(v){return (prix-n0(v.prix))*n0(v.alv)});
     S.push([1,'<b>'+bas.length+' vente'+(bas.length>1?"s":"")+' sous le prix de '+gnf(prix)+'</b> ce mois-ci, soit '+gnf(manque)+' de moins : '+bas.map(function(v){return esc(v.client)+' ('+nb(v.alv)+' alv. à '+nb(v.prix)+', '+dateCourte(v.date)+')'}).join(", ")+'. Qui a accordé ce prix ?'])}
@@ -47,4 +44,22 @@ function departAlveoles(F){
   V.F={type:"ok",msg:c>=sans?"Comptage enregistré : "+nb(c)+" alvéoles.<br>Les saisies en expliquaient "+nb(sans)+". Les "+nb(dep)+" autres étaient déjà au magasin avant le "+dateCourte(deb).replace(/\.$/,"")+" : c'est maintenant le stock de départ.":
     "Compté : "+nb(c)+" alvéoles, attendu : "+nb(sans)+".<br><b class=\"rouge\">Il manque "+nb(sans-c)+" alvéoles ("+gnf((sans-c)*n0(R.prix))+").</b>"};
   vibrer();rendre();return true;
+}
+
+/* Seuils du stock : normal / attention / danger (réglables par le DG) */
+function niveauStock(){var R=D.reglages,n=stockAlv(auj()),at=n0(R.stockAtt)||150,dg=n0(R.stockDanger)||300;if(at>dg)at=dg;
+  var pm=prodMoyAlv(auj(),7);return {n:n,at:at,dg:dg,lvl:n>=dg?2:n>=at?1:0,jours:isFinite(pm)&&pm>0?n/pm:NaN}}
+function texteNiveau(N,court){
+  var j=isFinite(N.jours)?" (environ "+Math.max(1,Math.round(N.jours))+" jour"+(Math.round(N.jours)>1?"s":"")+" de production)":"";
+  if(N.lvl===2)return ['Stock en danger : '+nb(N.n)+' alvéoles','Vendez au moins <b>'+nb(N.n-N.dg+1)+' alvéoles</b> pour repasser sous '+nb(N.dg)+j.replace(" (",". Il y a ").replace(")"," en magasin")+'. Les œufs vieillissent et '+gnf(N.n*n0(D.reglages.prix))+' sont bloqués.'];
+  if(N.lvl===1)return ['Stock à surveiller : '+nb(N.n)+' alvéoles','Au-dessus de '+nb(N.at)+j+'. Poussez les ventes avant d\'atteindre '+nb(N.dg)+'.'];
+  return ['Stock normal : '+nb(N.n)+' alvéoles','Moins de '+nb(N.at)+' : les ventes suivent la production.'];
+}
+function carteNiveauStock(){var N=niveauStock(),t=texteNiveau(N);
+  return '<div class="st-niv n'+N.lvl+'" role="status">'+(N.lvl?IC.alerte:'')+'<div><b>'+t[0]+'</b><small>'+t[1]+'</small></div></div>'+
+    '<div class="bareme"><div class="bm bm-ok"><i></i><b>Normal</b><span>moins de '+nb(N.at)+'</span></div><div class="bm bm-att"><i></i><b>Attention</b><span>'+nb(N.at)+' à '+nb(N.dg-1)+'</span></div><div class="bm bm-alr"><i></i><b>Danger</b><span>'+nb(N.dg)+' et plus</span></div></div>';
+}
+/* Bandeau en haut de l'écran du DG et du commercial quand le stock est trop haut */
+function bandeauStock(){var u=moi();if(!u||u.role==="gest"||!D||!D.prod.length)return "";var N=niveauStock();if(!N.lvl)return "";
+  var t=texteNiveau(N);return '<div class="bandeau '+(N.lvl===2?"b-refus":"b-action")+' stk-b">'+IC.alerte+'<span class="x"><b>'+t[0]+'</b><br>'+t[1]+'</span>'+(estDG()?'<span class="b-btns"><button class="btn petit" data-act="voirStock">Voir le stock</button></span>':'')+'</div>';
 }

@@ -226,7 +226,7 @@ function quand(d){return d===auj()?"aujourd'hui":d===decal(auj(),-1)?"hier":"le 
 var CLE_DEP_VU="fermeKonate.depVu";
 function depNonVues(){var vu=n0(lireLS(CLE_DEP_VU,0));return D.dep.filter(function(x){return n0(x.t)>vu}).length}
 /* « Aujourd'hui » et « Dépenses » clignotent en permanence ; la pastille dit combien de dépenses sont nouvelles */
-function doitClignoter(k){return k==="jour"||k==="dep"||(k==="annul"&&typeof annulNonVues==="function"&&annulNonVues()>0)}
+function doitClignoter(k){return k==="jour"||k==="dep"||(k==="stock"&&typeof niveauStock==="function"&&niveauStock().lvl===2)||(k==="annul"&&typeof annulNonVues==="function"&&annulNonVues()>0)}
 /* Pastilles « nouvelles » : dépenses et annulations pas encore vues par le DG sur ce téléphone */
 function nouveautes(k){return k==="dep"?depNonVues():k==="annul"&&typeof annulNonVues==="function"?annulNonVues():0}
 function majClignote(){
