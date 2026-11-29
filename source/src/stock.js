@@ -22,9 +22,9 @@ function contenuStock(){
   /* Signaux */
   var S=[],pm=prodMoyAlv(a,7),neg=Math.floor(stockOeufs(a)/R.oeufsAlv);
   if(neg<0)S.push([2,'<b>'+nb(-neg)+' alvéoles ont été vendues de plus que ce qui a été ramassé.</b> Soit il y avait un stock avant le début (faites le comptage), soit des ramassages n\'ont pas été saisis.']);
-  var bas=D.ventes.filter(function(v){return v.date>=decal(a,-30)&&n0(v.prix)>0&&n0(v.prix)<prix});
-  if(bas.length){var manque=somme(bas,function(v){return (prix-n0(v.prix))*n0(v.alv)});
-    S.push([1,'<b>'+bas.length+' vente'+(bas.length>1?"s":"")+' sous le prix de '+gnf(prix)+'</b> ce mois-ci, soit '+gnf(manque)+' de moins : '+bas.map(function(v){return esc(v.client)+' ('+nb(v.alv)+' alv. à '+nb(v.prix)+', '+dateCourte(v.date)+')'}).join(", ")+'. Qui a accordé ce prix ?'])}
+  var bas=D.ventes.filter(function(v){return v.date>=decal(a,-30)&&n0(v.prix)>0&&n0(v.prix)<prixDu(v.date)});
+  if(bas.length){var manque=somme(bas,function(v){return (prixDu(v.date)-n0(v.prix))*n0(v.alv)});
+    S.push([1,'<b>'+bas.length+' vente'+(bas.length>1?"s":"")+' sous le prix du jour</b> ce mois-ci, soit '+gnf(manque)+' de moins : '+bas.map(function(v){return esc(v.client)+' ('+nb(v.alv)+' alv. à '+nb(v.prix)+' au lieu de '+nb(prixDu(v.date))+', '+dateCourte(v.date)+')'}).join(", ")+'. Qui a accordé ce prix ?'])}
   var j7=0;for(var i=0;i<7;i++){var jj=decal(a,-i);if(D.prod.some(function(p){return p.date===jj}))j7++}
   if(j7>=5&&!somme(D.prod.filter(function(p){return p.date>=decal(a,-6)}),function(p){return p.casses}))S.push([1,'<b>Aucun œuf cassé déclaré depuis une semaine.</b> C\'est peu probable : rappelez au commercial de noter les cassés à chaque ramassage.']);
   if(S.length)h+='<h3 class="sous-t">À vérifier</h3><ul class="pb-conseils">'+S.sort(function(x,y){return y[0]-x[0]}).map(function(x){return '<li class="pc-n'+x[0]+'"><i aria-hidden="true"></i><span>'+x[1]+'</span></li>'}).join("")+'</ul>';

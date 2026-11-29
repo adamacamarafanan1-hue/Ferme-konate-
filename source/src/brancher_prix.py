@@ -1,0 +1,23 @@
+# Étape de construction : la valeur d'un jour se calcule au prix de ce jour-là
+def appliquer(rep):
+    rep('L.push("Total : "+nb(alvDe(o,ca))+" alvéoles = "+gnf(alvDe(o,ca)*n0(R.prix))','L.push("Total : "+nb(alvDe(o,ca))+" alvéoles = "+gnf(alvDe(o,ca)*prixDu(d))')
+    rep('valeur:alv*n0(R.prix),alvVendues','valeur:valeurAlvPer(c.deb,c.fin),prixLib:prixLib(c.deb,c.fin),alvVendues')
+    rep("'</b><span>'+nb(k.alv)+' alv. × '+nb(R.prix)+'</span>","'</b><span>'+nb(k.alv)+' alv. × '+k.prixLib+'</span>")
+    rep("<td>× prix d\\'une alvéole</td><td class=\"n\">'+gnf(R.prix)+'</td>","<td>× prix d\\'une alvéole'+(k.prixLib.indexOf(\"puis\")>=0?'<small>chaque jour au prix de ce jour-là</small>':'')+'</td><td class=\"n\">'+k.prixLib+' GNF</td>")
+    rep("nb(k.alv)+' alvéoles ramassées × '+gnf(D.reglages.prix)+' = <b>'","nb(k.alv)+' alvéoles ramassées × '+k.prixLib+' GNF = <b>'")
+    rep("'<span class=\"vp-calc\">'+nb(k.alv)+' alvéoles × '+gnf(D.reglages.prix)+'</span>","'<span class=\"vp-calc\">'+nb(k.alv)+' alvéoles × '+k.prixLib+' GNF</span>")
+    rep('alvDe(o,ca),joursProd:jp.length,','alvDe(o,ca),val:P.deb&&P.fin?valeurAlvPer(P.deb,P.fin):alvDe(o,ca)*n0(R.prix),joursProd:jp.length,')
+    rep('" alvéoles, d\'une valeur de "+gnf(C.alv*n0(R.prix))','" alvéoles, d\'une valeur de "+gnf(C.val)')
+    rep("tA+=a;tV+=a*n0(R.prix);","tA+=a;tV+=a*prixDu(d);")
+    rep("cellN(a?nb(a*n0(R.prix)):null)","cellN(a?nb(a*prixDu(d)):null)")
+    rep("cellN(t?'<b>'+nb(t)+'</b><small>'+nb(t*n0(R.prix))+'</small>':null)","cellN(t?'<b>'+nb(t)+'</b><small>'+nb(t*prixDu(d))+'</small>':null)")
+    rep("'<b>'+nb(tt)+'</b><small>'+nb(tt*n0(R.prix))+'</small>']),null,ligneBat(1))","'<b>'+nb(tt)+'</b><small>'+nb(valeurAlvPer(P.deb,P.fin))+'</small>']),null,ligneBat(1))")
+    rep("'<p class=\"valeur-j\">'+nb(tt)+' alvéoles × '+gnf(R.prix)+' = <b>'+gnf(tt*n0(R.prix))+'</b></p>'","'<p class=\"valeur-j\">'+nb(tt)+' alvéoles × '+gnf(prixDu(d))+' = <b>'+gnf(tt*prixDu(d))+'</b></p>'")
+    rep('m:"<small>valeur</small>"+nb(a*n0(R.prix))','m:"<small>valeur</small>"+nb(a*prixDu(x.date))')
+    rep('["alv","Valeur des alvéoles (GNF)",function(c,k){return nb(C[k].alv*n0(R.prix))}]','["alv","Valeur des alvéoles (GNF)",function(c,k){return nb(C[k].val)}]')
+    rep('if(k==="alv")return [nb(C.alv)+" alvéoles","valeur : "+gnf(C.alv*n0(R.prix))];','if(k==="alv")return [nb(C.alv)+" alvéoles","valeur : "+gnf(C.val)];')
+    rep("nb(C.alv)+' alvéoles × '+gnf(R.prix)+' = <b>'+gnf(C.alv*n0(R.prix))+'</b></p></div>'","nb(C.alv)+' alvéoles × '+gnf(prixDu(d))+' = <b>'+gnf(C.val)+'</b></p></div>'")
+    rep('[nb(C.alv*n0(R.prix)),"GNF de valeur"]','[nb(C.val),"GNF de valeur"]')
+
+    rep("la valeur des alvéoles ramassées (× '+nb(D.reglages.prix)+').</p>'","la valeur des alvéoles ramassées, au prix de chaque jour.</p>'")
+    rep('h+=num("prix","Prix d\'une alvéole (GNF)",R.prix)+','h+=num("prix","Prix d\'une alvéole (GNF)",R.prix)+lignePrixHist()+')

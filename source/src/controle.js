@@ -10,7 +10,7 @@ function signe(n){return (n>0?"+":"")+nb(n)}
 function controleJour(d){
   var R=D.reglages,oeufs=oeufsJour(null,d),cas=cassesJour(null,d),alv=alvDe(oeufs,cas),sacs=alimJour(null,d),eff=effectifTotal(d);
   var poules=eff>0?eff:n0(R.poulesRef),ponteV=poules>0?oeufs/poules:NaN,g=poules>0?sacs*n0(R.kgSac)*1000/poules:NaN;
-  var prixS=prixSacReel(),coutAlim=sacs*prixS,valeur=alv*n0(R.prix),mo=morts(null,d),pts=[];
+  var prixS=prixSacReel(),coutAlim=sacs*prixS,valeur=alv*prixDu(d),mo=morts(null,d),pts=[];
   var prodOk=D.prod.some(function(p){return p.date===d}),alimOk=D.alimOut.some(function(a){return a.date===d});
   if(eff>0&&n0(R.poulesRef)>0&&Math.abs(eff-R.poulesRef)/R.poulesRef>0.03)
     pts.push({n:1,t:"Poules comptées : <b>"+nb(eff)+"</b>, mais "+nb(R.poulesRef)+" déclarées ("+signe(eff-R.poulesRef)+"). Faites un comptage."});
@@ -59,7 +59,7 @@ function contenuControle(){
   else K.pts.forEach(function(p){h+='<div class="ctrl-pt ctrl-'+(p.n===2?"alr":"att")+'">'+IC.alerte+'<span>'+p.t+'</span></div>'});
   h+=sectionsComptable(d).html;
   h+='<h3 class="sous-t">L\'argent du jour</h3><table class="t"><tbody>'+
-    '<tr><td>Alvéoles ramassées × '+nb(R.prix)+'</td><td class="n">'+nb(K.alv)+' alv. = <b>'+gnf(K.valeur)+'</b></td></tr>'+
+    '<tr><td>Alvéoles ramassées × '+nb(prixDu(d))+'</td><td class="n">'+nb(K.alv)+' alv. = <b>'+gnf(K.valeur)+'</b></td></tr>'+
     '<tr><td>Aliment donné × '+nb(Math.round(K.prixS))+' le sac</td><td class="n">'+nb(K.sacs)+' sacs = <b>'+gnf(K.coutAlim)+'</b></td></tr>'+
     '<tr><td><b>Reste après l\'aliment</b></td><td class="n"><b'+(K.reste<0?' class="rouge"':'')+'>'+gnf(K.reste)+'</b></td></tr>'+
     '<tr><td>Aliment pour une alvéole</td><td class="n">'+(isFinite(K.coutAlv)?gnf(K.coutAlv):"–")+'</td></tr></tbody></table>';
@@ -174,8 +174,8 @@ function signaux(){
   /* Poules : dernier comptage comparé au calcul */
   R.comps.forEach(function(c){var E=ecartComptage(c.id);if(E&&dans(E.k)&&Math.abs(E.ecart)>Math.max(10,E.theorique*0.01))S.push({n:E.ecart<0?2:1,t:"<b>"+c.nom+"</b> compté "+quand(E.k.date)+" : "+nb(E.k.n)+" poules, le calcul en attendait "+nb(E.theorique)+" → <b>"+signe(E.ecart)+"</b> sans mort ni sortie saisie."})});
   /* Ventes sous le prix */
-  var bas=D.ventes.filter(function(v){return dans(v)&&v.prix<R.prix});
-  if(bas.length)S.push({n:1,t:"<b>"+bas.length+" vente"+(bas.length>1?"s":"")+" sous le prix de "+nb(R.prix)+"</b> : "+bas.slice(0,3).map(function(v){return esc(v.client)+" ("+nb(v.prix)+")"}).join(", ")+(bas.length>3?"…":"")+". Manque à gagner : "+gnf(somme(bas,function(v){return (R.prix-v.prix)*v.alv}))+"."});
+  var bas=D.ventes.filter(function(v){return dans(v)&&v.prix<prixDu(v.date)});
+  if(bas.length)S.push({n:1,t:"<b>"+bas.length+" vente"+(bas.length>1?"s":"")+" sous le prix du jour</b> : "+bas.slice(0,3).map(function(v){return esc(v.client)+" ("+nb(v.prix)+" au lieu de "+nb(prixDu(v.date))+", "+dateCourte(v.date)+")"}).join(", ")+(bas.length>3?"…":"")+". Manque à gagner : "+gnf(somme(bas,function(v){return (prixDu(v.date)-v.prix)*v.alv}))+"."});
   /* Casses */
   var oe=0,ca=0;D.prod.forEach(function(p){if(dans(p)){oe+=n0(p.oeufs);ca+=n0(p.casses)}});
   if(oe>0&&ca/oe>0.03)S.push({n:1,t:"<b>"+pct(ca/oe)+" d'œufs cassés</b> sur 30 jours (normal : moins de 3 %). Les « casses » peuvent cacher des ventes."});

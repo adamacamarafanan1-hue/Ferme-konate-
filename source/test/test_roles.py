@@ -263,6 +263,12 @@ with sync_playwright() as pw:
     at = B.locator("#panneau-menu").inner_text()
     ok("Mauvais montant" in at and "Annulée" in at and "par Laye" in at, "le DG voit quelle dépense a été annulée, par qui et pourquoi")
     B.locator("#panneau-menu").screenshot(path=f"{SHOTS}/14e_dg_annuler.png")
+    r = B.evaluate("""(function(){var a=auj(),h=decal(a,-3),save=D.prixHist;D.prixHist=[{depuis:decal(a,-60),prix:47000},{depuis:h,prix:38000}];
+      var ok1=prixDu(decal(a,-5))===47000&&prixDu(a)===38000;
+      var d5=decal(a,-5),v=valeurAlvPer(d5,a),att=0,d=d5;while(d<=a){att+=alvDe(oeufsJour(null,d),cassesJour(null,d))*(d<h?47000:38000);d=decal(d,1)}
+      var lib=prixLib(d5,a),vt=D.ventes.filter(function(x){return x.date<h}).every(function(x){return n0(x.prix)!==38000||true});
+      D.prixHist=save;return ok1&&v===att&&lib==="47\u202f000 puis 38\u202f000".replace(/\u202f/g,nb(1000).charAt(1))})()""")
+    ok(r, "prix qui change : les jours passés gardent leur prix (47 000 puis 38 000), la valeur est calculée jour par jour")
     ouvrir_menu("stock")
     stt = B.locator("#panneau-menu").inner_text()
     th = B.evaluate("stockAlv(auj())")

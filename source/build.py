@@ -108,10 +108,11 @@ rep("  h+=carteAction(actionTechnicien(d));\n","  h+=carteAction(actionTechnicie
 import sys as _s;_s.path.insert(0,'src');import brancher_controle as _bc;_bc.appliquer(rep)
 import brancher_clients as _bcl;_bcl.appliquer(rep)
 import brancher_ponte as _bpo;_bpo.appliquer(rep)
+import brancher_prix as _bpx;_bpx.appliquer(rep)
 rep('    if(alv>stockAlv(F.date)&&!confirm("Le stock enregistré n\'est que de "+nb(stockAlv(F.date))+" alvéoles. Enregistrer quand même ? Le propriétaire verra un écart."))return;\n','')
 rep('  else if(a==="okRejet"){','  else if(a==="envoyerMaint"){envoiEnCours=false;ETAT.horsLigne=false;toast("Envoi…");vider();if(PROFIL)recharger()}\n  else if(a==="okRejet"){')
 # fin
-extra=open('src/acces.js',encoding='utf-8').read()+'\n'+open('src/telephone.js',encoding='utf-8').read()+'\n'+open('src/controle.js',encoding='utf-8').read()+'\n'+open('src/clients.js',encoding='utf-8').read()+'\n'+open('src/ponte.js',encoding='utf-8').read()+'\n'+open('src/stock.js',encoding='utf-8').read()
+extra=open('src/acces.js',encoding='utf-8').read()+'\n'+open('src/telephone.js',encoding='utf-8').read()+'\n'+open('src/controle.js',encoding='utf-8').read()+'\n'+open('src/clients.js',encoding='utf-8').read()+'\n'+open('src/ponte.js',encoding='utf-8').read()+'\n'+open('src/stock.js',encoding='utf-8').read()+'\n'+open('src/prix.js',encoding='utf-8').read()
 rep('construireD();rendre();demarrerPartage();',extra+'\nconstruireD();rendre();demarrerPartage();')
 assert 'remplacer(' not in js.replace('function remplacer(',''), 'remplacer encore utilisé'
 open('dist/app.js','w',encoding='utf-8').write('"use strict";\n'+js.replace('"use strict";','',1))

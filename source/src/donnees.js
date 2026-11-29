@@ -99,6 +99,8 @@ function construireD(){
   var bats=STATE.bats;OUT.forEach(function(o){if(o.k==="bat"&&STATE.bats)STATE.bats=STATE.bats.map(function(b){return b.id===o.id?Object.assign({},b,{nom:o.nom}):b})});
   D={reglages:reglagesApp(),users:(STATE.profils||[]).filter(function(p){return !p.retire}).map(function(p){return {id:p.id,nom:p.nom,role:ROLE_APP[p.role]||"gest",bloque:!!p.bloque,codeAChanger:!!p.code_a_changer}})};
   STATE.reg=reg;STATE.bats=bats;
+  D.prixHist=(STATE.prixHist||[]).map(function(x){return {depuis:x.depuis,prix:n0(x.prix)}}).sort(function(a,b){return a.depuis<b.depuis?-1:1});
+  if(D.prixHist.length&&D.prixHist[D.prixHist.length-1].prix!==n0(D.reglages.prix)){var aj=auj(),dh=D.prixHist.filter(function(x){return x.depuis<aj});dh.push({depuis:aj,prix:n0(D.reglages.prix)});D.prixHist=dh}
   D.depAnnulees=[];
   LISTES.forEach(function(l){D[l]=[];var m=rows[l];for(var id in m){var b=m[id];if(!b)continue;
     if(!b.annule)D[l].push(versApp(l,b));else if(l==="dep"){var xa=versApp(l,b);xa.motif=b.motif_annulation||"";xa.annulePar=nomDe(b.annule_par);xa.annuleLe=b.annule_le;D.depAnnulees.push(xa)}}});
@@ -213,7 +215,8 @@ function recharger(){
   if(!SB||!PROFIL)return Promise.resolve();
   if(chargeEnCours)return chargeEnCours;
   var listes=LISTES.slice();
-  chargeEnCours=Promise.all([toutLire("profils"),toutLire("reglages"),toutLire("batiments")].concat(listes.map(function(l){return lireAutorise(TABLES[l])}))).then(function(res){
+  chargeEnCours=Promise.all([toutLire("profils"),toutLire("reglages"),toutLire("batiments")].concat(listes.map(function(l){return lireAutorise(TABLES[l])})).concat([Promise.resolve().then(function(){return toutLire("prix_historique")}).then(null,function(){return null})])).then(function(res){
+    var ph=res[res.length-1];if(ph)STATE.prixHist=ph;
     STATE.profils=res[0];STATE.reg=res[1][0]||STATE.reg;STATE.bats=res[2].length?res[2]:STATE.bats;
     listes.forEach(function(l,i){var m={};(res[i+3]||[]).forEach(function(b){if(!b.annule||l==="dep")m[b.id]=b});STATE.rows[l]=m});
     STATE.charge=Date.now();enCache();ETAT.recu=true;ETAT.horsLigne=false;chargeEnCours=null;
